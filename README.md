@@ -4,6 +4,9 @@ Versión web del clásico juego de memoria **Simon dice**, hecha solo con **HTML
 
 Creado por: Alejandro Martinez 
 
+# Visualizacion
+![alt text](Preview.jpg)
+
 ## Cómo se juega
 
 1. Pulsa **Empezar**.
