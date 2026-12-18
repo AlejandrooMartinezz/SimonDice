@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simon dice</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Contenedor principal. Todas las clases del juego empiezan por "simon-"
+       para que no choquen con los estilos de otros juegos al integrarlos. -->
+  <main class="simon-juego">
+
+    <header class="simon-cabecera">
+      <h1>Simon dice</h1>
+      <p>Mira la secuencia de colores y repítela en el mismo orden. Cada ronda añade un color más.</p>
+    </header>
+
+    <p id="mensaje" class="simon-mensaje" role="status" aria-live="polite">
+      Pulsa «Empezar» para jugar.
+    </p>
+
+    <!-- Tablero circular con los cuatro pads de colores
+         data-color es el identificador que usa el JS para saber qué pad es cuál
+         Disposición: verde (arriba izq.), rojo (arriba der.), amarillo (abajo izq.), azul (abajo der.) -->
+    <div id="tablero" class="simon-tablero bloqueado">
+      <button type="button" class="simon-pad" data-color="verde"    aria-label="Verde (tecla Q o 1)"    aria-disabled="true"></button>
+      <button type="button" class="simon-pad" data-color="rojo"     aria-label="Rojo (tecla W o 2)"     aria-disabled="true"></button>
+      <button type="button" class="simon-pad" data-color="amarillo" aria-label="Amarillo (tecla A o 3)" aria-disabled="true"></button>
+      <button type="button" class="simon-pad" data-color="azul"     aria-label="Azul (tecla S o 4)"     aria-disabled="true"></button>
+
+      <!-- Centro del tablero: muestra la ronda actual (es decorativo, no recibe clics) -->
+      <div class="simon-centro" aria-hidden="true">
+        <span class="simon-centro-etiqueta">Ronda</span>
+        <span id="ronda" class="simon-centro-numero">0</span>
+      </div>
+    </div>
+
+    <div class="simon-controles">
+      <button type="button" id="btn-empezar" class="simon-boton simon-boton-principal">Empezar</button>
+      <button type="button" id="btn-sonido" class="simon-boton" aria-pressed="true">Sonido: sí</button>
+    </div>
+
+    <p class="simon-record">Mejor marca: <strong id="mejor">0</strong></p>
+
+  </main>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+/* ============================================================
+   SIMON DICE — estilos
+  Paleta:
+     Fondo ........ #2a2140 (ciruela)
+     Tablero ...... #120d1f (violeta casi negro, como el "plástico" del juguete)
+     Texto ........ #f1ecfa
+     Acento botón . #c9b6ff
+   Cada pad tiene dos tonos: apagado (reposo) y encendido (iluminado).
+   ============================================================ */
+
+/* ---------- 1. BASE ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;            /* dvh evita saltos con la barra del navegador móvil */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  background: #2a2140;
+  color: #f1ecfa;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+/* ---------- 2. CONTENEDOR Y TEXTOS ---------- */
+
+.simon-juego {
+  width: 100%;
+  max-width: 30rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.simon-cabecera h1 {
+  margin: 0 0 0.25rem;
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.simon-cabecera p {
+  margin: 0 auto;
+  max-width: 36ch;             
+  color: #cfc6e4;
+}
+
+.simon-mensaje {
+  margin: 0;
+  min-height: 1.75rem;           /* reserva el hueco para que el tablero no "salte" al cambiar el texto */
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* ---------- 3. TABLERO ---------- */
+
+/* El tablero es un círculo dividido en una cuadrícula de 2x2 */
+.simon-tablero {
+  position: relative;            
+  width: min(88vw, 26rem);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3%;
+  padding: 3%;
+  border-radius: 50%;
+  background: #120d1f;
+  box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.45);
+}
+
+/* Estilo común de los cuatro pads */
+.simon-pad {
+  border: 0;
+  padding: 0;
+  background: var(--apagado);
+  cursor: pointer;
+  transition: background-color 0.08s ease, box-shadow 0.08s ease;
+  -webkit-tap-highlight-color: transparent;   /* quita el destello gris al tocar en móvil */
+  touch-action: manipulation;
+}
+
+/* Cada pad redondea SOLO su esquina exterior, así los cuatro forman un círculo */
+.simon-pad[data-color="verde"]    { border-top-left-radius: 100%;     --apagado: #1f8a52; --encendido: #6dffa8; }
+.simon-pad[data-color="rojo"]     { border-top-right-radius: 100%;    --apagado: #a8283a; --encendido: #ff6f7f; }
+.simon-pad[data-color="amarillo"] { border-bottom-left-radius: 100%;  --apagado: #b88a12; --encendido: #ffe14d; }
+.simon-pad[data-color="azul"]     { border-bottom-right-radius: 100%; --apagado: #2656b8; --encendido: #6fa2ff; }
+
+/* Pad iluminado (lo activa el JS durante la secuencia y al pulsar) */
+.simon-pad.activo {
+  background: var(--encendido);
+  box-shadow: 0 0 2.5rem var(--encendido);
+}
+
+/* Solo se resaltan al pasar el ratón cuando es el turno del jugador */
+.simon-tablero:not(.bloqueado) .simon-pad:hover {
+  filter: brightness(1.15);
+}
+
+/* Mientras se muestra la secuencia, los pads no responden */
+.simon-tablero.bloqueado .simon-pad {
+  cursor: default;
+}
+
+/* Foco visible para quien juega con teclado */
+.simon-pad:focus-visible,
+.simon-boton:focus-visible {
+  outline: 4px solid #f1ecfa;
+  outline-offset: -8px;
+}
+.simon-boton:focus-visible {
+  outline-offset: 3px;
+}
+
+/* Centro del tablero: círculo con el número de ronda */
+.simon-centro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 36%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);   /* centrado exacto */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #120d1f;
+  box-shadow: inset 0 0 0 0.35rem #2a2140;
+  pointer-events: none;               /* los clics "atraviesan" el centro */
+}
+
+.simon-centro-etiqueta {
+  font-size: 0.85rem;
+  color: #cfc6e4;
+}
+
+.simon-centro-numero {
+  font-size: clamp(2rem, 9vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Animación de fallo: el tablero se sacude y los pads se apagan a gris */
+.simon-tablero.error {
+  animation: simon-sacudida 0.45s ease;
+}
+.simon-tablero.error .simon-pad {
+  background: #5b5470;
+}
+
+@keyframes simon-sacudida {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-0.6rem); }
+  40%      { transform: translateX(0.6rem); }
+  60%      { transform: translateX(-0.4rem); }
+  80%      { transform: translateX(0.4rem); }
+}
+
+/* ---------- 4. CONTROLES ---------- */
+
+.simon-controles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.simon-boton {
+  min-width: 9rem;
+  padding: 0.7rem 1.4rem;
+  border: 2px solid #c9b6ff;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #f1ecfa;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.simon-boton:hover {
+  background: rgba(201, 182, 255, 0.18);
+}
+
+.simon-boton-principal {
+  background: #c9b6ff;
+  color: #1c1430;
+}
+
+.simon-boton-principal:hover {
+  background: #dccfff;
+}
+
+.simon-record {
+  margin: 0;
+  color: #cfc6e4;
+}
+
+.simon-record strong {
+  color: #f1ecfa;
+}
+
+/* ---------- 5. ACCESIBILIDAD ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .simon-tablero.error {
+    animation: none;
+  }
+  .simon-pad {
+    transition: none;
+  }
+}
